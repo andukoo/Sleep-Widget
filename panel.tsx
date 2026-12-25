@@ -6,6 +6,12 @@ export function choice(size:number,param=""){
  const stored=Storage.get("sleep.layout."+size)
  return size!==2&&(stored==null?["日历","月历","calendar","2"].includes(param.trim().toLowerCase()):stored==="month")
 }
+// Auto mode passes both variants to the native renderer, even in a cached timeline.
+export function appearance(theme:unknown){
+ const tone=theme==="light"?0:theme==="dark"?3:4
+ const background=tone===4?{light:"#F9F9FF",dark:"#151520"}:tone===3?"#151520":"#F9F9FF"
+ return {tone,background}
+}
 export function panel(all:ReturnType<typeof summarize>,size:number,calendar:boolean,w:number,h:number,failed=false,outerRadius=28,tone=0){
   const now=new Date(), days=all.slice(-7), month=all.slice(-now.getDate())
   const recorded=days.filter(d=>d.total>0)
@@ -21,11 +27,14 @@ export function panel(all:ReturnType<typeof summarize>,size:number,calendar:bool
   const u=Math.min(k,row/132)
   const box={width:col,height:row}
   const flex=()=>small?null:<Spacer minLength={0}/>
+  const auto=tone===4
+  const adapt=(light:string,dark:string,fixed:string):any=>auto?{light,dark}:fixed
   const night=tone===3, white=tone===1||night
-  const muted=night?"#BABCD2":white?"#E2EBFF":tone?"#354260":"#797991"
-  const ink=white?"#FFFFFF":"#191831", purple=night?"#B7AEFF":white?"#DCD9FF":tone?"#403394":"#6259D9"
-  const card=night?"#29293B":white?"rgba(8,17,43,0.32)":tone?"rgba(255,255,255,0.43)":"#EDEDFC"
-  const palette=white?["#8296AE","#CDD7F0","#FFB9AB","#BEB2FF","#9084FF","#82D9FF"]:colors
+  const muted=auto?{light:"#797991",dark:"#BABCD2"}:night?"#BABCD2":white?"#E2EBFF":tone?"#354260":"#797991"
+  const ink=auto?{light:"#191831",dark:"#FFFFFF"}:white?"#FFFFFF":"#191831", purple=auto?{light:"#6259D9",dark:"#B7AEFF"}:night?"#B7AEFF":white?"#DCD9FF":tone?"#403394":"#6259D9"
+  const card=auto?{light:"#EDEDFC",dark:"#29293B"}:night?"#29293B":white?"rgba(8,17,43,0.32)":tone?"rgba(255,255,255,0.43)":"#EDEDFC"
+  const darkPalette=["#8296AE","#CDD7F0","#FFB9AB","#BEB2FF","#9084FF","#82D9FF"]
+  const palette=white?darkPalette:colors
   const staged=sum[3]+sum[4]+sum[5]>0
   const nightPanel=<VStack spacing={small?3*u:0} frame={small?{width:col}:box}>
       <HStack spacing={4}>
@@ -43,14 +52,14 @@ export function panel(all:ReturnType<typeof summarize>,size:number,calendar:bool
         <Spacer/>
       </HStack>
       {flex()}
-      <SVG code={svg(strip(parts,palette),10)} resizable frame={{width:144*k,height:10*k}}/>
+      <SVG code={auto?{light:svg(strip(parts,colors),10),dark:svg(strip(parts,darkPalette),10)}:svg(strip(parts,palette),10)} resizable frame={{width:144*k,height:10*k}}/>
       {flex()}
       {staged?<HStack spacing={3*k}>
         {[3,4,5].map((v,i)=>
           <VStack key={v} spacing={1} frame={{width:46*k,height:(small?28:36)*u}} background={card} clipShape={{type:"rect",cornerRadius:8*u}}>
             <HStack spacing={2}>
-              <Circle fill={palette[v]} frame={{width:5*k,height:5*k}}/>
-              <Text font={8*u} foregroundStyle={tone?muted:"#62617D"}>{["核心","深睡","REM"][i]}</Text>
+              <Circle fill={adapt(colors[v],darkPalette[v],palette[v])} frame={{width:5*k,height:5*k}}/>
+              <Text font={8*u} foregroundStyle={auto?{light:"#62617D",dark:"#BABCD2"}:tone?muted:"#62617D"}>{["核心","深睡","REM"][i]}</Text>
             </HStack>
             <Text font={10*u} fontWeight="bold">{sum[v]?fmt(sum[v]):"–"}</Text>
           </VStack>)}
@@ -79,15 +88,15 @@ export function panel(all:ReturnType<typeof summarize>,size:number,calendar:bool
   const stats=<VStack spacing={statGap} frame={{width:cardW,height:row}}
     background={card} clipShape={{type:"rect",cornerRadius:outerRadius-pad}}>
     {[
-      ["moon.stars.fill","本月平均",count?fmt(Math.round(total/count)):"–",purple],
+      ["moon.stars.fill","本月平均",count?fmt(Math.round(total/count)):"–","#6259D9"],
       ["clock.fill","累计睡眠",count?fmt(total):"–","#5388DE"],
       ["calendar","记录天数",count+" 天","#9071CE"],
       ["face.smiling.fill","好眠占比",count?Math.round(100*good/count)+"%":"–","#29A580"]
     ].map(([icon,label,value,color],i)=>
       <HStack key={i} spacing={0} frame={{width:cardW-2*inset,height:itemH}}>
-        <Image systemName={icon} font={(large?16:15)*u} foregroundStyle={white?["#DCD9FF","#91CAFF","#CFBBFF","#7DE5C3"][i]:color} frame={{width:16*u}}/>
+        <Image systemName={icon} font={(large?16:15)*u} foregroundStyle={auto?{light:color,dark:["#DCD9FF","#91CAFF","#CFBBFF","#7DE5C3"][i]}:white?["#DCD9FF","#91CAFF","#CFBBFF","#7DE5C3"][i]:color} frame={{width:16*u}}/>
         <Spacer minLength={0} frame={{width:5*u}}/>
-        <Text font={10*u} foregroundStyle={tone?muted:"#646381"}>{label}</Text>
+        <Text font={10*u} foregroundStyle={auto?{light:"#646381",dark:"#BABCD2"}:tone?muted:"#646381"}>{label}</Text>
         <Spacer minLength={4*u}/>
         <Text font={12.5*u} fontWeight="bold">{value}</Text>
       </HStack>)}
@@ -112,7 +121,7 @@ export function panel(all:ReturnType<typeof summarize>,size:number,calendar:bool
           const valid=num>0&&num<=last, today=num===now.getDate()
           return <VStack key={column} spacing={0} frame={{width:col/7,height:side}}>
             {day?.total?<SVG code={face(grade(day),today)} resizable frame={{width:side,height:side}}/>:
-              <Text font={8*u} foregroundStyle={today?purple:tone?muted:"#9393AB"} frame={{width:side,height:side}} background={!valid?"rgba(0,0,0,0)":tone?(today?(white?"rgba(155,140,255,0.45)":"rgba(143,126,240,0.32)"):card):today?"#DEDBFF":"#EFEFF7"} clipShape={{type:"rect",cornerRadius:side*.28}}>{valid?String(num):" "}</Text>}
+              <Text font={8*u} foregroundStyle={today?purple:auto?{light:"#9393AB",dark:"#BABCD2"}:tone?muted:"#9393AB"} frame={{width:side,height:side}} background={!valid?"rgba(0,0,0,0)":auto?{light:today?"#DEDBFF":"#EFEFF7",dark:today?"#464167":"#29293B"}:tone?(today?(white?"rgba(155,140,255,0.45)":"rgba(143,126,240,0.32)"):card):today?"#DEDBFF":"#EFEFF7"} clipShape={{type:"rect",cornerRadius:side*.28}}>{valid?String(num):" "}</Text>}
           </VStack>
         })}
       </HStack></VStack>)}
@@ -122,7 +131,7 @@ export function panel(all:ReturnType<typeof summarize>,size:number,calendar:bool
   const compact=<VStack spacing={0} frame={box}>{nightPanel}<Spacer minLength={0}/>{trend}</VStack>
   return <VStack spacing={13.5} frame={{width:w,height:h}} foregroundStyle={ink} lineLimit={1}>
     {large?top:small?(calendar?grid:compact):(calendar?bottom:top)}
-    {large?<VStack frame={{width:w-2*pad,height:1}} background={white?"rgba(255,255,255,0.24)":tone?"rgba(40,36,82,0.2)":"#E3E2F3"}><Text font={1}> </Text></VStack>:null}
+    {large?<VStack frame={{width:w-2*pad,height:1}} background={auto?{light:"#E3E2F3",dark:"#444457"}:white?"rgba(255,255,255,0.24)":tone?"rgba(40,36,82,0.2)":"#E3E2F3"}><Text font={1}> </Text></VStack>:null}
     {large?bottom:null}
   </VStack>
 }

@@ -26,9 +26,9 @@ export function curve(days:{total:number}[],w:number,h:number,tone=0){
    prev=total?{x,y}:undefined
  })
  return <ZStack frame={frame}>
-  <PathShape path={area} fill={tone===1?"rgba(200,195,255,0.18)":tone?"rgba(72,52,175,0.14)":"#EAE8FF"} frame={frame}/>
-  <PathShape path={line} stroke={{shapeStyle:tone===1?"#D3CCFF":tone?"#5143AF":"#7168DC",strokeStyle:{lineWidth:2}}} frame={frame}/>
-  <PathShape path={empty} fill={tone===1?"rgba(255,255,255,0.52)":tone?"#78849D":"#D8D8E8"} frame={frame}/>
-  <PathShape path={dots} fill={tone===1?"#F4F2FF":tone?"#443495":"#6259D9"} frame={frame}/>
+  <PathShape path={area} fill={tone===4?{light:"#EAE8FF",dark:"rgba(200,195,255,0.18)"}:tone===1?"rgba(200,195,255,0.18)":tone?"rgba(72,52,175,0.14)":"#EAE8FF"} frame={frame}/>
+  <PathShape path={line} stroke={{shapeStyle:tone===4?{light:"#7168DC",dark:"#D3CCFF"}:tone===1?"#D3CCFF":tone?"#5143AF":"#7168DC",strokeStyle:{lineWidth:2}}} frame={frame}/>
+  <PathShape path={empty} fill={tone===4?{light:"#D8D8E8",dark:"rgba(255,255,255,0.52)"}:tone===1?"rgba(255,255,255,0.52)":tone?"#78849D":"#D8D8E8"} frame={frame}/>
+  <PathShape path={dots} fill={tone===4?{light:"#6259D9",dark:"#F4F2FF"}:tone===1?"#F4F2FF":tone?"#443495":"#6259D9"} frame={frame}/>
  </ZStack>
 }
