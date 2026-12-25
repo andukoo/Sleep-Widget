@@ -21,10 +21,10 @@ export function panel(all:ReturnType<typeof summarize>,size:number,calendar:bool
   const u=Math.min(k,row/132)
   const box={width:col,height:row}
   const flex=()=>small?null:<Spacer minLength={0}/>
-  const white=tone===1
-  const muted=white?"#E2EBFF":tone?"#354260":"#797991"
-  const ink=white?"#FFFFFF":"#191831", purple=white?"#DCD9FF":tone?"#403394":"#6259D9"
-  const card=white?"rgba(8,17,43,0.32)":tone?"rgba(255,255,255,0.43)":"#EDEDFC"
+  const night=tone===3, white=tone===1||night
+  const muted=night?"#BABCD2":white?"#E2EBFF":tone?"#354260":"#797991"
+  const ink=white?"#FFFFFF":"#191831", purple=night?"#B7AEFF":white?"#DCD9FF":tone?"#403394":"#6259D9"
+  const card=night?"#29293B":white?"rgba(8,17,43,0.32)":tone?"rgba(255,255,255,0.43)":"#EDEDFC"
   const palette=white?["#8296AE","#CDD7F0","#FFB9AB","#BEB2FF","#9084FF","#82D9FF"]:colors
   const staged=sum[3]+sum[4]+sum[5]>0
   const night=<VStack spacing={small?3*u:0} frame={small?{width:col}:box}>
@@ -65,7 +65,7 @@ export function panel(all:ReturnType<typeof summarize>,size:number,calendar:bool
       {flex()}
       {!small?<HStack><Text font={19*u} fontWeight="bold">{recorded.length?fmt(avg):"–"}</Text><Spacer/><Text font={9*u} foregroundStyle={muted}>平均时长</Text></HStack>:null}
       {flex()}
-      {curve(days,col,small?32*u:row-70*u,tone)}
+      {curve(days,col,small?32*u:row-70*u,night?1:tone)}
       {flex()}
       {!small?<HStack spacing={0}>{days.map((d,i)=><Text key={i} font={9*u} foregroundStyle={i===6?purple:muted} frame={{width:col/7}}>{d.label.split("/")[1]}</Text>)}</HStack>:null}
     </VStack>

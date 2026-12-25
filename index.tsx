@@ -1,4 +1,4 @@
-import {Navigation,NavigationStack,ScrollView,VStack,HStack,Spacer,Button,Text,Image,Picker,useState,Widget,Script} from "scripting"
+import {Navigation,NavigationStack,ScrollView,VStack,HStack,Spacer,Button,Text,Image,Picker,useColorScheme,useState,Widget,Script} from "scripting"
 import {panel,choice} from "./panel"
 import {readWeek,summarize} from "./sleep"
 
@@ -6,6 +6,9 @@ function Settings({initial}:{initial:ReturnType<typeof summarize>}){
  const [size,setSize]=useState(1)
  const [modes,setModes]=useState([choice(0,Widget.parameter||""),choice(1,Widget.parameter||""),false])
  const [data,setData]=useState(initial)
+ const scheme=useColorScheme()
+ const [theme,setTheme]=useState(String(Storage.get("sleep.theme")||"auto"))
+ const night=theme==="dark"||(theme==="auto"&&scheme==="dark")
  const [tone,setTone]=useState(0)
  const [ink,setInk]=useState(Storage.get("glass.ink")==="dark"?2:1)
  const [status,setStatus]=useState("")
@@ -32,8 +35,8 @@ function Settings({initial}:{initial:ReturnType<typeof summarize>}){
       <Text tag={0}>小</Text><Text tag={1}>中</Text><Text tag={2}>大</Text>
      </Picker>
      <VStack spacing={10}>
-      <VStack spacing={0} background={tone?(ink===1?"#17365E":"#DAE7F5"):"#F9F9FF"} clipShape={{type:"rect",cornerRadius:24}}>
-       {panel(data,size,month,width,height,false,24,tone?ink:0)}
+      <VStack spacing={0} background={tone?(ink===1?"#17365E":"#DAE7F5"):night?"#151520":"#F9F9FF"} clipShape={{type:"rect",cornerRadius:24}}>
+       {panel(data,size,month,width,height,false,24,tone?ink:night?3:0)}
       </VStack>
       <Text font={14} foregroundStyle="secondary">{names[size][month?1:0]+" · "+["小号","中号","大号"][size]}</Text>
      </VStack>
@@ -50,6 +53,13 @@ function Settings({initial}:{initial:ReturnType<typeof summarize>}){
      </VStack>
      <Text font={13} foregroundStyle="secondary">{size===2?"大号同时显示概览和月历。":"点选即保存，同尺寸的桌面组件会一起更新。"}</Text>
      <VStack spacing={10}>
+      <Text font={14} fontWeight="semibold">普通组件外观</Text>
+      <Picker title="普通组件外观" pickerStyle="segmented" value={theme} onChanged={(v:string)=>{
+       Storage.set("sleep.theme",v)
+       setTheme(v);setTone(0);Widget.reloadAll()
+      }}>
+       <Text tag="auto">跟随系统</Text><Text tag="light">浅色</Text><Text tag="dark">深色</Text>
+      </Picker>
       <Picker title="预览背景" pickerStyle="segmented" value={tone} onChanged={setTone}>
        <Text tag={0}>普通预览</Text><Text tag={1}>透明预览</Text>
       </Picker>
