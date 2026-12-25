@@ -6,7 +6,7 @@ export function choice(size:number,param=""){
  const stored=Storage.get("sleep.layout."+size)
  return size!==2&&(stored==null?["日历","月历","calendar","2"].includes(param.trim().toLowerCase()):stored==="month")
 }
-export function panel(all:ReturnType<typeof summarize>,size:number,calendar:boolean,w:number,h:number,failed=false,outerRadius=28){
+export function panel(all:ReturnType<typeof summarize>,size:number,calendar:boolean,w:number,h:number,failed=false,outerRadius=28,tone=0){
   const now=new Date(), days=all.slice(-7), month=all.slice(-now.getDate())
   const recorded=days.filter(d=>d.total>0)
   const shown=recorded[recorded.length-1] || days[6]
@@ -21,7 +21,11 @@ export function panel(all:ReturnType<typeof summarize>,size:number,calendar:bool
   const u=Math.min(k,row/132)
   const box={width:col,height:row}
   const flex=()=>small?null:<Spacer minLength={0}/>
-  const muted="#797991", ink="#191831", purple="#6259D9"
+  const white=tone===1
+  const muted=white?"#E2EBFF":tone?"#354260":"#797991"
+  const ink=white?"#FFFFFF":"#191831", purple=white?"#DCD9FF":tone?"#403394":"#6259D9"
+  const card=white?"rgba(8,17,43,0.32)":tone?"rgba(255,255,255,0.43)":"#EDEDFC"
+  const palette=white?["#8296AE","#CDD7F0","#FFB9AB","#BEB2FF","#9084FF","#82D9FF"]:colors
   const staged=sum[3]+sum[4]+sum[5]>0
   const night=<VStack spacing={small?3*u:0} frame={small?{width:col}:box}>
       <HStack spacing={4}>
@@ -39,14 +43,14 @@ export function panel(all:ReturnType<typeof summarize>,size:number,calendar:bool
         <Spacer/>
       </HStack>
       {flex()}
-      <SVG code={svg(strip(parts),10)} resizable frame={{width:144*k,height:10*k}}/>
+      <SVG code={svg(strip(parts,palette),10)} resizable frame={{width:144*k,height:10*k}}/>
       {flex()}
       {staged?<HStack spacing={3*k}>
         {[3,4,5].map((v,i)=>
-          <VStack key={v} spacing={1} frame={{width:46*k,height:(small?28:36)*u}} background="#EDEDFC" clipShape={{type:"rect",cornerRadius:8*u}}>
+          <VStack key={v} spacing={1} frame={{width:46*k,height:(small?28:36)*u}} background={card} clipShape={{type:"rect",cornerRadius:8*u}}>
             <HStack spacing={2}>
-              <Circle fill={colors[v]} frame={{width:5*k,height:5*k}}/>
-              <Text font={8*u} foregroundStyle="#62617D">{["核心","深睡","REM"][i]}</Text>
+              <Circle fill={palette[v]} frame={{width:5*k,height:5*k}}/>
+              <Text font={8*u} foregroundStyle={tone?muted:"#62617D"}>{["核心","深睡","REM"][i]}</Text>
             </HStack>
             <Text font={10*u} fontWeight="bold">{sum[v]?fmt(sum[v]):"–"}</Text>
           </VStack>)}
@@ -61,7 +65,7 @@ export function panel(all:ReturnType<typeof summarize>,size:number,calendar:bool
       {flex()}
       {!small?<HStack><Text font={19*u} fontWeight="bold">{recorded.length?fmt(avg):"–"}</Text><Spacer/><Text font={9*u} foregroundStyle={muted}>平均时长</Text></HStack>:null}
       {flex()}
-      {curve(days,col,small?32*u:row-70*u)}
+      {curve(days,col,small?32*u:row-70*u,tone)}
       {flex()}
       {!small?<HStack spacing={0}>{days.map((d,i)=><Text key={i} font={9*u} foregroundStyle={i===6?purple:muted} frame={{width:col/7}}>{d.label.split("/")[1]}</Text>)}</HStack>:null}
     </VStack>
@@ -73,7 +77,7 @@ export function panel(all:ReturnType<typeof summarize>,size:number,calendar:bool
   const itemH=(large?17:16)*u
   const statGap=(row-2*inset-4*itemH)/3
   const stats=<VStack spacing={statGap} frame={{width:cardW,height:row}}
-    background="#EDEDFC" clipShape={{type:"rect",cornerRadius:outerRadius-pad}}>
+    background={card} clipShape={{type:"rect",cornerRadius:outerRadius-pad}}>
     {[
       ["moon.stars.fill","本月平均",count?fmt(Math.round(total/count)):"–",purple],
       ["clock.fill","累计睡眠",count?fmt(total):"–","#5388DE"],
@@ -81,9 +85,9 @@ export function panel(all:ReturnType<typeof summarize>,size:number,calendar:bool
       ["face.smiling.fill","好眠占比",count?Math.round(100*good/count)+"%":"–","#29A580"]
     ].map(([icon,label,value,color],i)=>
       <HStack key={i} spacing={0} frame={{width:cardW-2*inset,height:itemH}}>
-        <Image systemName={icon} font={(large?16:15)*u} foregroundStyle={color} frame={{width:16*u}}/>
+        <Image systemName={icon} font={(large?16:15)*u} foregroundStyle={white?["#DCD9FF","#91CAFF","#CFBBFF","#7DE5C3"][i]:color} frame={{width:16*u}}/>
         <Spacer minLength={0} frame={{width:5*u}}/>
-        <Text font={10*u} foregroundStyle="#646381">{label}</Text>
+        <Text font={10*u} foregroundStyle={tone?muted:"#646381"}>{label}</Text>
         <Spacer minLength={4*u}/>
         <Text font={12.5*u} fontWeight="bold">{value}</Text>
       </HStack>)}
@@ -108,7 +112,7 @@ export function panel(all:ReturnType<typeof summarize>,size:number,calendar:bool
           const valid=num>0&&num<=last, today=num===now.getDate()
           return <VStack key={column} spacing={0} frame={{width:col/7,height:side}}>
             {day?.total?<SVG code={face(grade(day),today)} resizable frame={{width:side,height:side}}/>:
-              <Text font={8*u} foregroundStyle={today?purple:"#9393AB"} frame={{width:side,height:side}} background={valid?(today?"#DEDBFF":"#EFEFF7"):"#F9F9FF"} clipShape={{type:"rect",cornerRadius:side*.28}}>{valid?String(num):" "}</Text>}
+              <Text font={8*u} foregroundStyle={today?purple:tone?muted:"#9393AB"} frame={{width:side,height:side}} background={!valid?"rgba(0,0,0,0)":tone?(today?(white?"rgba(155,140,255,0.45)":"rgba(143,126,240,0.32)"):card):today?"#DEDBFF":"#EFEFF7"} clipShape={{type:"rect",cornerRadius:side*.28}}>{valid?String(num):" "}</Text>}
           </VStack>
         })}
       </HStack></VStack>)}
@@ -118,7 +122,7 @@ export function panel(all:ReturnType<typeof summarize>,size:number,calendar:bool
   const compact=<VStack spacing={0} frame={box}>{night}<Spacer minLength={0}/>{trend}</VStack>
   return <VStack spacing={13.5} frame={{width:w,height:h}} foregroundStyle={ink} lineLimit={1}>
     {large?top:small?(calendar?grid:compact):(calendar?bottom:top)}
-    {large?<VStack frame={{width:w-2*pad,height:1}} background="#E3E2F3"><Text font={1}> </Text></VStack>:null}
+    {large?<VStack frame={{width:w-2*pad,height:1}} background={white?"rgba(255,255,255,0.24)":tone?"rgba(40,36,82,0.2)":"#E3E2F3"}><Text font={1}> </Text></VStack>:null}
     {large?bottom:null}
   </VStack>
 }

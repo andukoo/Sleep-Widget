@@ -6,6 +6,8 @@ function Settings({initial}:{initial:ReturnType<typeof summarize>}){
  const [size,setSize]=useState(1)
  const [modes,setModes]=useState([choice(0,Widget.parameter||""),choice(1,Widget.parameter||""),false])
  const [data,setData]=useState(initial)
+ const [tone,setTone]=useState(0)
+ const [ink,setInk]=useState(Storage.get("glass.ink")==="dark"?2:1)
  const [status,setStatus]=useState("")
  const dismiss=Navigation.useDismiss()
  const month=modes[size]
@@ -30,8 +32,8 @@ function Settings({initial}:{initial:ReturnType<typeof summarize>}){
       <Text tag={0}>小</Text><Text tag={1}>中</Text><Text tag={2}>大</Text>
      </Picker>
      <VStack spacing={10}>
-      <VStack spacing={0} background="#F9F9FF" clipShape={{type:"rect",cornerRadius:24}}>
-       {panel(data,size,month,width,height,false,24)}
+      <VStack spacing={0} background={tone?(ink===1?"#17365E":"#DAE7F5"):"#F9F9FF"} clipShape={{type:"rect",cornerRadius:24}}>
+       {panel(data,size,month,width,height,false,24,tone?ink:0)}
       </VStack>
       <Text font={14} foregroundStyle="secondary">{names[size][month?1:0]+" · "+["小号","中号","大号"][size]}</Text>
      </VStack>
@@ -47,6 +49,19 @@ function Settings({initial}:{initial:ReturnType<typeof summarize>}){
        </Button>)}
      </VStack>
      <Text font={13} foregroundStyle="secondary">{size===2?"大号同时显示概览和月历。":"点选即保存，同尺寸的桌面组件会一起更新。"}</Text>
+     <VStack spacing={10}>
+      <Picker title="预览背景" pickerStyle="segmented" value={tone} onChanged={setTone}>
+       <Text tag={0}>普通预览</Text><Text tag={1}>透明预览</Text>
+      </Picker>
+      <Text font={14} fontWeight="semibold">透明与模糊组件的文字颜色</Text>
+      <Picker title="文字颜色" pickerStyle="segmented" value={ink} onChanged={(v:number)=>{
+       Storage.set("glass.ink",v===2?"dark":"light")
+       setInk(v);setTone(1);Widget.reloadAll()
+      }}>
+       <Text tag={1}>白字 · 深色壁纸</Text><Text tag={2}>深字 · 浅色壁纸</Text>
+      </Picker>
+      <Text font={12} foregroundStyle="secondary">预览使用示意底色。请在桌面选择透明或模糊组件。</Text>
+     </VStack>
      <Button title="刷新桌面小组件" action={refresh}/>
      <Text font={12} foregroundStyle="secondary">{status}</Text>
     </VStack>

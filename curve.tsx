@@ -1,5 +1,5 @@
 import {Path2D,PathShape,ZStack} from "scripting"
-export function curve(days:{total:number}[],w:number,h:number){
+export function curve(days:{total:number}[],w:number,h:number,tone=0){
  const vals=days.map(d=>d.total).filter(Boolean)
  const lo=Math.min(...vals)-35,hi=Math.max(...vals)+35
  const line=new Path2D(), area=new Path2D(), dots=new Path2D(), empty=new Path2D()
@@ -26,9 +26,9 @@ export function curve(days:{total:number}[],w:number,h:number){
    prev=total?{x,y}:undefined
  })
  return <ZStack frame={frame}>
-  <PathShape path={area} fill="#EAE8FF" frame={frame}/>
-  <PathShape path={line} stroke={{shapeStyle:"#7168DC",strokeStyle:{lineWidth:2}}} frame={frame}/>
-  <PathShape path={empty} fill="#D8D8E8" frame={frame}/>
-  <PathShape path={dots} fill="#6259D9" frame={frame}/>
+  <PathShape path={area} fill={tone===1?"rgba(200,195,255,0.18)":tone?"rgba(72,52,175,0.14)":"#EAE8FF"} frame={frame}/>
+  <PathShape path={line} stroke={{shapeStyle:tone===1?"#D3CCFF":tone?"#5143AF":"#7168DC",strokeStyle:{lineWidth:2}}} frame={frame}/>
+  <PathShape path={empty} fill={tone===1?"rgba(255,255,255,0.52)":tone?"#78849D":"#D8D8E8"} frame={frame}/>
+  <PathShape path={dots} fill={tone===1?"#F4F2FF":tone?"#443495":"#6259D9"} frame={frame}/>
  </ZStack>
 }

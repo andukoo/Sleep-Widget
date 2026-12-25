@@ -32,12 +32,12 @@ async function readWeek(){
   return summarize(await Health.queryCategorySamples("sleepAnalysis",{startDate,endDate:now,limit:10000}),now)
 }
 const colors=["#ECECF5","#AAAED6","#F1B6B0","#7065DD","#393887","#81BCFA"]
-function strip(parts){
+function strip(parts,palette=colors){
   let out=""
   for(let i=0;i<36;i++){
     const t=parts.length?parts[0][0]+(parts[parts.length-1][1]-parts[0][0])*(i+.5)/36:0
     const v=parts.find(s=>s[0]<=t&&t<s[1])?.[2]||0
-    out+='<rect x="'+(4*i+.4)+'" y="0" width="3.2" height="10" rx="1.6" fill="'+colors[v]+'"/>'
+    out+='<rect x="'+(4*i+.4)+'" y="0" width="3.2" height="10" rx="1.6" fill="'+palette[v]+'"/>'
   }
   return out
 }
