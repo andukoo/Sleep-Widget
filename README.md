@@ -4,6 +4,16 @@
 
 [下载 Sleep-1.0.0.scripting](https://github.com/andukoo/Sleep-Widget/releases/download/v1.0.0/Sleep-1.0.0.scripting) · [所有版本](https://github.com/andukoo/Sleep-Widget/releases)
 
+## 远程更新
+
+在 Scripting 的脚本设置中，将远程资源地址设为下面的 ZIP 直链。地址不含版本号，后续更新可沿用。
+
+```text
+https://raw.githubusercontent.com/andukoo/Sleep-Widget/main/Sleep.zip
+```
+
+手动安装可直接下载 [Sleep.scripting](https://raw.githubusercontent.com/andukoo/Sleep-Widget/main/Sleep.scripting)。
+
 ## 五种布局
 
 每组从左到右依次为小号、中号和大号。小号和中号各有两种样式，大号把周趋势和月历合在一起。以下为模拟数据绘制的效果示意，实际透明效果随壁纸变化。
