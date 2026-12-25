@@ -2,7 +2,7 @@
 
 在 iPhone 桌面查看最近一晚的睡眠分期、七天趋势和本月睡眠日历。
 
-[下载 Sleep-1.0.0.scripting](https://github.com/andukoo/Sleep-Widget/releases/download/v1.0.0/Sleep-1.0.0.scripting) · [所有版本](https://github.com/andukoo/Sleep-Widget/releases)
+[一键导入 Scripting](https://scripting.fun/import_scripts?urls=%5B%22https%3A%2F%2Fraw.githubusercontent.com%2Fandukoo%2FSleep-Widget%2Fmain%2FSleep.scripting%22%5D) · [下载 Sleep-1.0.0.scripting](https://github.com/andukoo/Sleep-Widget/releases/download/v1.0.0/Sleep-1.0.0.scripting) · [所有版本](https://github.com/andukoo/Sleep-Widget/releases)
 
 ## 远程更新
 

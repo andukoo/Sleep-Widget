@@ -27,7 +27,7 @@ export function panel(all:ReturnType<typeof summarize>,size:number,calendar:bool
   const card=night?"#29293B":white?"rgba(8,17,43,0.32)":tone?"rgba(255,255,255,0.43)":"#EDEDFC"
   const palette=white?["#8296AE","#CDD7F0","#FFB9AB","#BEB2FF","#9084FF","#82D9FF"]:colors
   const staged=sum[3]+sum[4]+sum[5]>0
-  const night=<VStack spacing={small?3*u:0} frame={small?{width:col}:box}>
+  const nightPanel=<VStack spacing={small?3*u:0} frame={small?{width:col}:box}>
       <HStack spacing={4}>
         <Image systemName="moon.stars.fill" font={12*u} foregroundStyle={purple}/>
         <Text font={11*u} fontWeight="bold" foregroundStyle={muted}>睡眠</Text>
@@ -117,9 +117,9 @@ export function panel(all:ReturnType<typeof summarize>,size:number,calendar:bool
         })}
       </HStack></VStack>)}
   </VStack>
-  const top=<HStack spacing={22}>{night}{trend}</HStack>
+  const top=<HStack spacing={22}>{nightPanel}{trend}</HStack>
   const bottom=<HStack spacing={13}>{stats}{grid}</HStack>
-  const compact=<VStack spacing={0} frame={box}>{night}<Spacer minLength={0}/>{trend}</VStack>
+  const compact=<VStack spacing={0} frame={box}>{nightPanel}<Spacer minLength={0}/>{trend}</VStack>
   return <VStack spacing={13.5} frame={{width:w,height:h}} foregroundStyle={ink} lineLimit={1}>
     {large?top:small?(calendar?grid:compact):(calendar?bottom:top)}
     {large?<VStack frame={{width:w-2*pad,height:1}} background={white?"rgba(255,255,255,0.24)":tone?"rgba(40,36,82,0.2)":"#E3E2F3"}><Text font={1}> </Text></VStack>:null}
