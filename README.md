@@ -1,18 +1,16 @@
-# 睡眠与月历 · Sleep Widget
+# 睡眠统计 · Sleep Widget
 
 在 iPhone 桌面查看最近一晚的睡眠分期、七天趋势和本月睡眠日历。
 
-[一键导入 Scripting](https://scripting.fun/import_scripts?urls=%5B%22https%3A%2F%2Fraw.githubusercontent.com%2Fandukoo%2FSleep-Widget%2Fmain%2FSleep.scripting%22%5D) · [下载 Sleep-1.0.0.scripting](https://github.com/andukoo/Sleep-Widget/releases/download/v1.0.0/Sleep-1.0.0.scripting) · [所有版本](https://github.com/andukoo/Sleep-Widget/releases)
+[一键导入 Scripting](https://scripting.fun/import_scripts?urls=%5B%22https%3A%2F%2Fraw.githubusercontent.com%2Fandukoo%2FSleep-Widget%2Fmain%2FSleep.scripting%22%5D) · [直接下载](https://raw.githubusercontent.com/andukoo/Sleep-Widget/main/Sleep.scripting) · [所有版本](https://github.com/andukoo/Sleep-Widget/releases)
 
-## 远程更新
-
-在 Scripting 的脚本设置中，将远程资源地址设为下面的 ZIP 直链。地址不含版本号，后续更新可沿用。
+## 固定更新地址
 
 ```text
-https://raw.githubusercontent.com/andukoo/Sleep-Widget/main/Sleep.zip
+https://raw.githubusercontent.com/andukoo/Sleep-Widget/main/Sleep.scripting
 ```
 
-手动安装可直接下载 [Sleep.scripting](https://raw.githubusercontent.com/andukoo/Sleep-Widget/main/Sleep.scripting)。
+首次使用可点「一键导入」。已安装的用户请在原脚本的设置里检查远程资源地址。如果尚未绑定，或使用的是旧地址，请将它设为上面的固定链接，保存后点「检查更新」。绑定成功后，后续版本沿用这个地址。需要自动安装时，请在 Scripting 中开启自动更新。
 
 ## 五种布局
 
@@ -28,8 +26,6 @@ https://raw.githubusercontent.com/andukoo/Sleep-Widget/main/Sleep.zip
 
 打开脚本，在「普通组件外观」选择跟随系统、浅色或深色。默认跟随系统。普通组件同时提供浅色和深色配色，由系统根据组件显示环境选择。透明和模糊组件的文字颜色仍然可以单独设置。
 
-已安装早期 1.0.0 的用户可重新下载并导入同名安装包，本次更新沿用原版本号。
-
 ### 透明背景 · 深色壁纸配白字
 
 ![深蓝壁纸上的五种布局，白字搭配浅紫色曲线](docs/ocean.png)
@@ -42,8 +38,8 @@ https://raw.githubusercontent.com/andukoo/Sleep-Widget/main/Sleep.zip
 
 1. 在 iPhone 安装 [Scripting](https://apps.apple.com/app/id6479691128)，读取健康数据需要 Pro。
 2. 下载上方安装包，在「文件」中用 Scripting 打开。
-3. 运行「睡眠与月历」，允许读取 Apple 健康中的睡眠记录。
-4. 在脚本里选择尺寸和样式。长按桌面空白处，添加对应尺寸的 Scripting 小组件，编辑组件并选择「睡眠与月历」。
+3. 运行「睡眠统计」，允许读取 Apple 健康中的睡眠记录。
+4. 在脚本里选择尺寸和样式。长按桌面空白处，添加对应尺寸的 Scripting 小组件，编辑组件并选择「睡眠统计」。
 
 | 尺寸 | 可选样式 |
 | --- | --- |
@@ -55,13 +51,9 @@ https://raw.githubusercontent.com/andukoo/Sleep-Widget/main/Sleep.zip
 
 ## 透明与模糊背景
 
-在桌面添加 Scripting 的透明或模糊小组件并选用「睡眠与月历」。脚本会识别背景模式，默认使用白字。若壁纸偏浅，打开脚本，在「透明与模糊组件的文字颜色」中选择「深字 · 浅色壁纸」。这一设置应用于所有尺寸，普通组件保留原配色。
+在桌面添加 Scripting 的透明或模糊小组件并选用「睡眠统计」。脚本会识别背景模式，默认使用白字。若壁纸偏浅，打开脚本，在「透明与模糊组件的文字颜色」中选择「深字 · 浅色壁纸」。这一设置应用于所有尺寸，普通组件保留原配色。
 
 「透明预览」只切换脚本内的示意背景。若桌面没有变化，请检查所选组件类型，再点「刷新桌面小组件」。
-
-## 从旧版升级
-
-从 0.9-alpha 升级至 1.0.0 时，请手动下载新版导入。若想保留旧版设置，请先备份原脚本。使用过「睡眠与月历 · 透明测试」的用户，请把桌面组件切换到「睡眠与月历」。
 
 ## 如何看数据
 
