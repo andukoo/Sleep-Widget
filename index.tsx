@@ -1,0 +1,61 @@
+import {Navigation,NavigationStack,ScrollView,VStack,HStack,Spacer,Button,Text,Image,Picker,useState,Widget,Script} from "scripting"
+import {panel,choice} from "./panel"
+import {readWeek,summarize} from "./sleep"
+
+function Settings({initial}:{initial:ReturnType<typeof summarize>}){
+ const [size,setSize]=useState(1)
+ const [modes,setModes]=useState([choice(0,Widget.parameter||""),choice(1,Widget.parameter||""),false])
+ const [data,setData]=useState(initial)
+ const [status,setStatus]=useState("")
+ const dismiss=Navigation.useDismiss()
+ const month=modes[size]
+ const names=[["睡眠概览","睡眠日历"],["睡眠与趋势","月度统计与日历"],["完整睡眠报告"]]
+ const width=size===0?158:316,height=size===2?332:size===0?158:150
+ async function select(i:number){
+   if(size===2)return
+   if(Storage.set("sleep.layout."+size,i?"month":"week")===false){setStatus("无法保存，请重试");return}
+   setModes(modes.map((v,j)=>j===size?i===1:v))
+   setStatus("已保存")
+   try{await Widget.reloadAll()}catch{setStatus("已保存，请手动刷新")}
+ }
+ async function refresh(){
+   setStatus("正在读取睡眠记录…")
+   try{setData(await readWeek());await Widget.reloadAll();setStatus("已请求刷新桌面组件")}
+   catch{setStatus("刷新失败，请检查健康读取权限")}
+ }
+ return <NavigationStack>
+   <ScrollView navigationTitle="小组件" toolbar={{cancellationAction:<Button title="关闭" action={dismiss}/>,primaryAction:<Button action={refresh}><Image systemName="arrow.clockwise"/></Button>}}>
+    <VStack spacing={20} padding={{vertical:16,horizontal:12}}>
+     <Picker title="尺寸" pickerStyle="segmented" value={size} onChanged={(v:number)=>{setSize(v);setStatus("")}}>
+      <Text tag={0}>小</Text><Text tag={1}>中</Text><Text tag={2}>大</Text>
+     </Picker>
+     <VStack spacing={10}>
+      <VStack spacing={0} background="#F9F9FF" clipShape={{type:"rect",cornerRadius:24}}>
+       {panel(data,size,month,width,height,false,24)}
+      </VStack>
+      <Text font={14} foregroundStyle="secondary">{names[size][month?1:0]+" · "+["小号","中号","大号"][size]}</Text>
+     </VStack>
+     <VStack spacing={8}>
+      {names[size].map((name,i)=>
+       <Button key={name} buttonStyle="plain" action={()=>select(i)}>
+        <HStack spacing={12} padding={14} background={Number(month)===i?"#EAE8FF":"#F3F3F9"} clipShape={{type:"rect",cornerRadius:16}}>
+         <Image systemName={size===2?"square.grid.2x2.fill":i?"calendar":"moon.stars.fill"} foregroundStyle="#6259D9"/>
+         <Text font={16} fontWeight="semibold" foregroundStyle="#24213E">{name}</Text>
+         <Spacer/>
+         <Image systemName={Number(month)===i?"checkmark.circle.fill":"circle"} foregroundStyle="#6259D9"/>
+        </HStack>
+       </Button>)}
+     </VStack>
+     <Text font={13} foregroundStyle="secondary">{size===2?"大号同时显示概览和月历。":"点选即保存，同尺寸的桌面组件会一起更新。"}</Text>
+     <Button title="刷新桌面小组件" action={refresh}/>
+     <Text font={12} foregroundStyle="secondary">{status}</Text>
+    </VStack>
+   </ScrollView>
+ </NavigationStack>
+}
+async function main(){
+ const initial=await readWeek().catch(()=>summarize([]))
+ await Navigation.present({element:<Settings initial={initial}/>})
+ Script.exit()
+}
+main()
