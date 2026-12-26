@@ -75,7 +75,8 @@ function Settings({initial}:{initial:Awaited<ReturnType<typeof loadSleep>>}){
      <Text font={12} foregroundStyle="secondary">{result.time?(result.failed?"暂用缓存 · ":"上次读取 · ")+new Date(result.time).toLocaleString():"暂无可用记录"}</Text>
      <Text font={12} foregroundStyle="secondary">{result.stored===false?"本次缓存写入失败":result.failed||!result.time?"约 15 分钟后重试":"每 12 小时请求更新"}</Text>
      <Button title="刷新桌面小组件" action={refresh}/>
-     <Text font={12} foregroundStyle="secondary">{status}</Text>
+     {status?<Text font={12} foregroundStyle="secondary">{status}</Text>:null}
+     <Text font={12} foregroundStyle="secondary">{"睡眠统计 · v"+(Script.metadata?.version || "1.1.0")}</Text>
     </VStack>
    </ScrollView>
  </NavigationStack>
